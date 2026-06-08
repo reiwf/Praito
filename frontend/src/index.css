@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Theme tokens ──────────────────────────────────────────────
+   Light-first admin. Default (no class) = light "Daybreak"; `.dark`
+   on <html> = "Golden Hour". Channels are space-separated RGB so
+   Tailwind opacity modifiers work via rgb(var(--c-*) / <alpha-value>). */
+:root {
+  color-scheme: light;
+  --c-bg: 246 244 239; /* page — warm gray */
+  --c-surface: 255 255 255; /* cards / sidebar / drawer */
+  --c-surface-2: 241 238 232; /* inset / hover / fields */
+  --c-line: 230 225 216; /* borders */
+  --c-fg: 33 30 24; /* primary text */
+  --c-muted: 106 99 87; /* secondary text */
+  --c-faint: 154 146 133; /* tertiary text */
+  --c-accent: 181 121 31; /* amber accent */
+  --c-accent-strong: 148 96 18; /* emphasis — deeper in light */
+}
+
+.dark {
+  color-scheme: dark;
+  --c-bg: 20 17 14;
+  --c-surface: 28 24 19;
+  --c-surface-2: 34 29 22;
+  --c-line: 42 36 28;
+  --c-fg: 244 237 226;
+  --c-muted: 168 156 138;
+  --c-faint: 122 112 98;
+  --c-accent: 232 168 82;
+  --c-accent-strong: 242 192 120; /* emphasis — brighter in dark */
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  @apply bg-bg text-fg antialiased;
+}
+
+/* Slow, smooth theme cross-fade — added by ThemeToggle only during a switch,
+   so it never fires on first paint or slows normal hovers. Text resolves fast
+   (260ms) so it never converges with the slow background fade and washes out. */
+.theme-transition,
+.theme-transition *,
+.theme-transition *::before,
+.theme-transition *::after {
+  transition-property: background-color, border-color, box-shadow, color, fill, stroke !important;
+  transition-duration: 600ms, 600ms, 600ms, 100ms, 100ms, 100ms !important;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1) !important;
+  transition-delay: 0s !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-transition,
+  .theme-transition *,
+  .theme-transition *::before,
+  .theme-transition *::after {
+    transition: none !important;
+  }
+}

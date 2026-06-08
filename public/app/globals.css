@@ -1,0 +1,107 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Theme tokens ───────────────────────────────────────────────
+   Default (no class) = dark "Golden Hour". `.light` on <html> = warm
+   "Daybreak". Channels are space-separated RGB so Tailwind's opacity
+   modifiers work via rgb(var(--c-*) / <alpha-value>). */
+:root {
+  color-scheme: dark;
+  --c-ink: 20 17 14;
+  --c-ink-soft: 28 24 19;
+  --c-ink-line: 42 36 28;
+  --c-ivory: 244 237 226;
+  --c-ivory-dim: 216 205 188;
+  --c-sand: 168 156 138;
+  --c-amber: 232 168 82;
+  --c-amber-light: 242 192 120;
+  --c-amber-deep: 200 133 47;
+
+  --glow-strong: rgba(232, 168, 82, 0.3);
+  --glow-soft: rgba(232, 168, 82, 0.16);
+  --card-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.8);
+  --fallback-grad: radial-gradient(120% 120% at 30% -10%, rgba(232, 168, 82, 0.32), transparent 60%),
+    linear-gradient(140deg, #1c1813, #14110e);
+}
+
+.light {
+  color-scheme: light;
+  --c-ink: 251 246 236; /* page — warm cream */
+  --c-ink-soft: 255 255 255; /* raised card — white */
+  --c-ink-line: 233 223 207; /* hairline border */
+  --c-ivory: 42 33 22; /* primary text — espresso */
+  --c-ivory-dim: 90 78 62; /* secondary text */
+  --c-sand: 140 124 102; /* muted text */
+  --c-amber: 168 108 20; /* accent (buttons / eyebrows) — readable on cream */
+  --c-amber-light: 146 92 16; /* emphasis text — DEEPER in light */
+  --c-amber-deep: 120 74 12;
+
+  --glow-strong: rgba(214, 160, 74, 0.2);
+  --glow-soft: rgba(214, 160, 74, 0.12);
+  --card-shadow: 0 24px 50px -30px rgba(120, 90, 30, 0.3);
+  --fallback-grad: radial-gradient(120% 120% at 30% -10%, rgba(214, 160, 74, 0.35), transparent 60%),
+    linear-gradient(140deg, #fffdf8, #f1e7d5);
+}
+
+body {
+  @apply bg-ink text-ivory antialiased;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* ── Theme switch: a slow, smooth cross-fade applied only during a toggle.
+   Added to <html> by ThemeToggle and removed after it completes, so it never
+   fires on first paint and never slows normal hover transitions. !important
+   beats the per-element Tailwind transition utilities for the duration. */
+.theme-transition,
+.theme-transition *,
+.theme-transition *::before,
+.theme-transition *::after {
+  /* Surfaces fade slowly; text/icon color resolves quickly so it never
+     converges with the background mid-fade and washes out. */
+  transition-property: background-color, border-color, box-shadow, color, fill, stroke !important;
+  transition-duration: 600ms, 600ms, 600ms, 100ms, 100ms, 100ms !important;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1) !important;
+  transition-delay: 0s !important;
+}
+
+/* ── Theme-aware atmosphere & surfaces ── */
+.atmo-hero {
+  background: radial-gradient(closest-side, var(--glow-strong), var(--glow-soft) 55%, transparent 75%);
+}
+.atmo-soft {
+  background: radial-gradient(closest-side, var(--glow-soft), transparent 72%);
+}
+.tile-fallback {
+  background: var(--fallback-grad);
+}
+
+/* Fine film grain for the "Golden Hour" surfaces */
+.grain::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.04;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-rise,
+  .animate-glow {
+    animation: none !important;
+  }
+  .theme-transition,
+  .theme-transition *,
+  .theme-transition *::before,
+  .theme-transition *::after {
+    transition: none !important;
+  }
+}
